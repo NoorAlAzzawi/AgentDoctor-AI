@@ -127,7 +127,11 @@ def test_contract_examples_match_schemas():
     for name, validate in schemas.items():
         validate(json.loads((CONTRACTS / name).read_text()))
     by_session = sorted((CONTRACTS / "by-session").glob("*.json"))
-    assert len(by_session) == 22
+    assert len(by_session) == 33
     for path in by_session:
+        if path.name.endswith(".ml-analysis.json"):
+            from agentdoctor.anomalies.api_models import MLAnalysisAvailable
+            MLAnalysisAvailable.model_validate_json(path.read_text())
+            continue
         model = Session if path.name.endswith(".session.json") else FindingsResponse
         model.model_validate_json(path.read_text())

@@ -20,6 +20,7 @@ import type {
 } from "./types";
 import "./style.css";
 import { FingerprintsView } from "./fingerprints";
+import { MLBehavioralAnalysis } from "./ml-analysis";
 
 function useLoad<T>(load: () => Promise<T>, key: string) {
   const [state, set] = useState<{ data?: T; error?: string }>({});
@@ -501,6 +502,7 @@ export function Investigation() {
         <pre>{s.agent_instructions ?? "n/a"}</pre>
       </details>
       <Latency session={s} />
+      <MLBehavioralAnalysis sessionId={s.id} />
       <div className="investigation">
         <section className="panel conversation">
           <div className="section-head">

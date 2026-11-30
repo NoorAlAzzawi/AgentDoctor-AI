@@ -1,4 +1,5 @@
 import type {
+  MLAnalysis,
   Comparison,
   ComparedMetric,
   FindingsResponse,
@@ -23,6 +24,10 @@ async function get<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 export const api = {
+  mlAnalysis: (id: string) =>
+    get<MLAnalysis>(mockMode
+      ? `/mock/${encodeURIComponent(id)}.ml-analysis.json`
+      : `${base}/api/sessions/${encodeURIComponent(id)}/ml-analysis`),
   fingerprints: () =>
     get<FingerprintsResponse>(
       mockMode ? "/mock/fingerprints.json" : `${base}/api/fingerprints`,

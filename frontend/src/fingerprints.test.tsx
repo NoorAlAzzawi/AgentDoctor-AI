@@ -299,9 +299,11 @@ describe("failure fingerprints", () => {
         document.getElementById(`evidence-${evidence.event_id}`),
       ).toHaveClass("highlight"),
     );
-    expect(
-      document.getElementById(`evidence-${evidence.event_id}`),
-    ).toHaveFocus();
+    await waitFor(() =>
+      expect(
+        document.getElementById(`evidence-${evidence.event_id}`),
+      ).toHaveFocus(),
+    );
   });
   it("renders tool dispatch and terminal evidence with recurrence caveats", () => {
     const { response } = toolCase();

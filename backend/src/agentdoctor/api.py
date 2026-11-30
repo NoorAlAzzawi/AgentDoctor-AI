@@ -1,6 +1,7 @@
 """HTTP API. Contract: contracts/API.md (generated schema: contracts/openapi.json)."""
 
 import re
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,8 +12,17 @@ from .detectors import DETECTORS, run_detectors
 from .models import Comparison, Finding, FindingsResponse, FingerprintsResponse, Session, SessionSummary
 from .fingerprints import build_fingerprints
 from .store import list_sessions, load_session
+from .anomalies.api_models import MLAnalysis
+from .anomalies.service import build_snapshot, unavailable
 
-app = FastAPI(title="AgentDoctor AI", version=__version__)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.ml_snapshot = build_snapshot()
+    yield
+    del app.state.ml_snapshot
+
+
+app = FastAPI(title="AgentDoctor AI", version=__version__, lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -55,6 +65,13 @@ def findings(session_id: str) -> FindingsResponse:
     return FindingsResponse(
         session_id=s.id, detectors_run=[d.__name__ for d in DETECTORS], findings=_findings(s)
     )
+
+
+@app.get("/api/sessions/{session_id}/ml-analysis", response_model=MLAnalysis)
+def ml_analysis(session_id: str) -> MLAnalysis:
+    s = _get(session_id)
+    snapshot = getattr(app.state, "ml_snapshot", None)
+    return snapshot.get(s) if snapshot is not None else unavailable(s.id, "not_initialized")
 
 
 @app.get("/api/compare", response_model=Comparison)

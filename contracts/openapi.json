@@ -125,6 +125,53 @@
         }
       }
     },
+    "/api/sessions/{session_id}/ml-analysis": {
+      "get": {
+        "summary": "Ml Analysis",
+        "operationId": "ml_analysis_api_sessions__session_id__ml_analysis_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MLAnalysisAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MLAnalysisUnavailable"
+                    }
+                  ],
+                  "title": "Response Ml Analysis Api Sessions  Session Id  Ml Analysis Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/compare": {
       "get": {
         "summary": "Compare",
@@ -839,6 +886,269 @@
           "p90_s"
         ],
         "title": "LatencyStats"
+      },
+      "MLAnalysisAvailable": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "available",
+            "title": "Status",
+            "default": "available"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "experimental": {
+            "type": "boolean",
+            "const": true,
+            "title": "Experimental",
+            "default": true
+          },
+          "feature_schema_version": {
+            "type": "string",
+            "title": "Feature Schema Version"
+          },
+          "config_version": {
+            "type": "string",
+            "title": "Config Version"
+          },
+          "model_type": {
+            "type": "string",
+            "const": "IsolationForest",
+            "title": "Model Type",
+            "default": "IsolationForest"
+          },
+          "unusualness_score": {
+            "type": "number",
+            "title": "Unusualness Score"
+          },
+          "reference_rank": {
+            "type": "integer",
+            "title": "Reference Rank"
+          },
+          "reference_size": {
+            "type": "integer",
+            "title": "Reference Size"
+          },
+          "reference_digest": {
+            "type": "string",
+            "title": "Reference Digest"
+          },
+          "scoring_context": {
+            "type": "string",
+            "const": "reference_cohort",
+            "title": "Scoring Context",
+            "default": "reference_cohort"
+          },
+          "dependency_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Dependency Versions"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MLMeasurement"
+            },
+            "type": "array",
+            "title": "Measurements"
+          },
+          "unusual_measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MLMeasurement"
+            },
+            "type": "array",
+            "title": "Unusual Measurements"
+          },
+          "caveats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Caveats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "feature_schema_version",
+          "config_version",
+          "unusualness_score",
+          "reference_rank",
+          "reference_size",
+          "reference_digest",
+          "dependency_versions",
+          "measurements",
+          "unusual_measurements",
+          "caveats"
+        ],
+        "title": "MLAnalysisAvailable"
+      },
+      "MLAnalysisUnavailable": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unavailable",
+            "title": "Status",
+            "default": "unavailable"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "experimental": {
+            "type": "boolean",
+            "const": true,
+            "title": "Experimental",
+            "default": true
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unusable_reference",
+              "not_in_reference",
+              "reference_changed",
+              "not_initialized"
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "caveats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Caveats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "reason",
+          "message",
+          "caveats"
+        ],
+        "title": "MLAnalysisUnavailable"
+      },
+      "MLMeasurement": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "enum": [
+              "response_latency_median_s",
+              "llm_ttft_median_s",
+              "tts_ttfb_median_s",
+              "playback_latency_median_s",
+              "transcription_delay_median_s",
+              "interrupted_agent_turn_share"
+            ],
+            "title": "Feature"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "s",
+              "fraction"
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "reference_median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Median"
+          },
+          "reference_minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Minimum"
+          },
+          "reference_maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Maximum"
+          },
+          "robust_deviation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robust Deviation"
+          },
+          "valid_sample_count": {
+            "type": "integer",
+            "title": "Valid Sample Count"
+          },
+          "eligible_sample_count": {
+            "type": "integer",
+            "title": "Eligible Sample Count"
+          },
+          "invalid_sample_count": {
+            "type": "integer",
+            "title": "Invalid Sample Count"
+          },
+          "used_by_model": {
+            "type": "boolean",
+            "title": "Used By Model"
+          },
+          "imputed_for_model": {
+            "type": "boolean",
+            "title": "Imputed For Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "unit",
+          "value",
+          "reference_median",
+          "reference_minimum",
+          "reference_maximum",
+          "robust_deviation",
+          "valid_sample_count",
+          "eligible_sample_count",
+          "invalid_sample_count",
+          "used_by_model",
+          "imputed_for_model"
+        ],
+        "title": "MLMeasurement"
       },
       "Models": {
         "properties": {

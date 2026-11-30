@@ -110,3 +110,43 @@ One occurrence is one finding, including repeated dispatches within that finding
 Unsupported, insufficiently evidenced or single-session findings remain ungrouped.
 Recurrence is not a shared root cause or a failure rate; pipeline associations are
 descriptive and repeated/shared scripts are not independent trials.
+
+## Experimental ML Behavioral Analysis
+
+`GET /api/sessions/{id}/ml-analysis` returns `MLAnalysisAvailable` or
+`MLAnalysisUnavailable` (both HTTP 200); unknown sessions still return 404.
+This is separate from `Finding` and never changes detector or fingerprint counts.
+
+The approved six-feature extractor and fixed Isolation Forest baseline build one
+in-memory reference snapshot at API startup. Requests do not fit or tune models.
+Only recorded application-store sessions are eligible; synthetic fixtures and
+test-only regression excerpts are excluded. Duplicate source identities make the
+reference unusable. Restart the API after changing application data.
+
+Available responses include feature/config versions, model type, dependency
+versions, cohort digest/size, one-based rank (ties ordered by session ID), continuous
+`unusualness_score = -score_samples`, and six descriptive measurements. Higher
+means more unusual relative to this reference, **not a probability of failure**.
+No thresholds, diagnostic statuses or model-superiority claims are attached.
+
+Measurements include the observed session value, reference median/range,
+valid/eligible/invalid sample counts, whether the feature was used/imputed, and
+signed robust deviation `(value - median) / (1.4826 × MAD)` when defined.
+`unusual_measurements` contains up to three defined marginal deviations, ordered
+by absolute deviation; these are not causal explanations or exact model attribution.
+Missing session values stay null even if reference-median imputation was used.
+Zero MAD produces null deviation. Reference all-missing/constant features are omitted
+from fitting. Values/counts come from normalized turns, not cached summaries or findings.
+
+Unavailable responses carry a safe generic message and a reason:
+`unusable_reference`, `not_in_reference`, `reference_changed`, or `not_initialized`.
+They contain no manufactured score/rank or exception details. Available responses
+score members of the reference cohort, not unseen-session predictive performance.
+The small, shared-script cohort is not independent validation; short sessions have
+weak support and recording artifacts can affect timings. Rankings can change when
+the cohort changes. Deterministic findings remain the source of truth for observed
+failures. API responses expose no transcript, raw source payload or filesystem paths.
+
+Per-session `.ml-analysis.json` examples are generated with the other contracts;
+frontend mocks are verbatim copies. TypeScript types are synchronized in
+`contracts/types.ts` and `frontend/src/types.ts`.

@@ -258,3 +258,52 @@ export interface FingerprintsResponse {
   ungrouped: UngroupedFinding[];
   caveats: string[];
 }
+
+// Experimental telemetry analysis. Never a diagnostic Finding.
+export type MLFeatureName =
+  | "response_latency_median_s" | "llm_ttft_median_s" | "tts_ttfb_median_s"
+  | "playback_latency_median_s" | "transcription_delay_median_s"
+  | "interrupted_agent_turn_share";
+
+export interface MLMeasurement {
+  feature: MLFeatureName;
+  unit: "s" | "fraction";
+  value: number | null;
+  reference_median: number | null;
+  reference_minimum: number | null;
+  reference_maximum: number | null;
+  robust_deviation: number | null;
+  valid_sample_count: number;
+  eligible_sample_count: number;
+  invalid_sample_count: number;
+  used_by_model: boolean;
+  imputed_for_model: boolean;
+}
+
+export interface MLAnalysisAvailable {
+  status: "available";
+  session_id: string;
+  experimental: true;
+  feature_schema_version: string;
+  config_version: string;
+  model_type: "IsolationForest";
+  unusualness_score: number;
+  reference_rank: number;
+  reference_size: number;
+  reference_digest: string;
+  scoring_context: "reference_cohort";
+  dependency_versions: Record<string, string>;
+  measurements: MLMeasurement[];
+  unusual_measurements: MLMeasurement[];
+  caveats: string[];
+}
+
+export interface MLAnalysisUnavailable {
+  status: "unavailable";
+  session_id: string;
+  experimental: true;
+  reason: "unusable_reference" | "not_in_reference" | "reference_changed" | "not_initialized";
+  message: string;
+  caveats: string[];
+}
+export type MLAnalysis = MLAnalysisAvailable | MLAnalysisUnavailable;

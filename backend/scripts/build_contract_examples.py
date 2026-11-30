@@ -125,8 +125,7 @@ def suspicious_short_transcript_finding(s: Session) -> Finding:
     )
 
 
-def main() -> None:
-    client = TestClient(app)
+def generate(client: TestClient) -> None:
     write("examples/health.json", client.get("/api/health").json())
     write("examples/sessions.json", client.get("/api/sessions").json())
     write("examples/session.json", client.get(f"/api/sessions/{SESSION_A}").json())
@@ -138,6 +137,7 @@ def main() -> None:
         sid = summary["id"]
         write(f"examples/by-session/{sid}.session.json", client.get(f"/api/sessions/{sid}").json())
         write(f"examples/by-session/{sid}.findings.json", client.get(f"/api/sessions/{sid}/findings").json())
+        write(f"examples/by-session/{sid}.ml-analysis.json", client.get(f"/api/sessions/{sid}/ml-analysis").json())
 
     s = load_session(SESSION_A)
     illustrative = FindingsResponse(
@@ -147,6 +147,11 @@ def main() -> None:
     )
     write("examples/findings.illustrative.json", illustrative.model_dump(mode="json"))
     write("openapi.json", app.openapi())
+
+
+def main() -> None:
+    with TestClient(app) as client:
+        generate(client)
 
 
 if __name__ == "__main__":
