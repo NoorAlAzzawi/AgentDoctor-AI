@@ -18,6 +18,18 @@ Current product views using the 11-session sanitized recorded dataset.
 
 Trace confirmed premature `end_call` dispatch to the recorded closing policy and transcript, with root-cause uncertainty, missing evidence, and debugging steps kept explicit.
 
+### Experimental ML Behavioral Analysis
+
+![Experimental ML Behavioral Analysis](docs/screenshots/ml-behavioral-analysis.png)
+
+Behavioral unusualness relative to the recorded reference cohort, with descriptive telemetry measurements. The score is not a probability of failure; deterministic findings remain the source of truth.
+
+### Evidence-safe AI Failure Investigator
+
+![Evidence-safe AI Failure Investigator](docs/screenshots/ai-failure-investigator.png)
+
+A confirmed deterministic finding with root-cause confidence still possible, linked evidence, missing evidence/debugging steps, and the optional Investigator. This is deterministic **Mock / Development Mode** output: no LLM was called, hypotheses remain unverified, and generated analysis requires review. It does not represent successful external-provider validation.
+
 ### Dashboard / Sessions overview
 
 ![Sessions dashboard showing 11 analyzed sessions, 27 confirmed findings, 15 suspected findings, and pipeline cards](docs/screenshots/sessions.png)
