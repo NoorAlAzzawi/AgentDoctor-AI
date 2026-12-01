@@ -4,7 +4,9 @@
 
 AgentDoctor imports [LiveKit Agents](https://docs.livekit.io/agents/) session reports and helps you work out *what went wrong* in a voice-agent conversation and *why it might have happened*, while keeping those two questions apart. It shows each conversation as a timed transcript and event timeline, runs a set of **deterministic, rule-based detectors** over it, and presents every finding with links to the exact turns, events and metrics that support it.
 
-> AgentDoctor does not use an LLM or machine learning to diagnose sessions. Every finding comes from explicit, unit-tested rules over the session report, so the same input always produces the same findings.
+> Deterministic findings remain the source of truth for observed failures: every finding comes from explicit, unit-tested rules, so the same input produces the same findings. Experimental ML Behavioral Analysis describes unusual telemetry; the optional experimental AI Failure Investigator proposes evidence-linked hypotheses and debugging experiments. Neither layer creates, modifies or upgrades deterministic findings.
+
+**Project snapshot:** 11 recorded sessions · 42 findings (27 confirmed / 15 suspected) · 8 Failure Fingerprints · 39/42 findings grouped · 11 deterministic detector types.
 
 ## Screenshots
 
@@ -63,7 +65,7 @@ Root causes are **hypotheses that come with their evidence gaps**, not verdicts.
 
 ## What it detects
 
-Ten deterministic detectors live in [`backend/src/agentdoctor/detectors/`](backend/src/agentdoctor/detectors/). Each is a pure `Session -> list[Finding]` function.
+Eleven deterministic detector types live in [`backend/src/agentdoctor/detectors/`](backend/src/agentdoctor/detectors/). Ten registered pure `Session -> list[Finding]` functions implement the catalog below: `endpointing_timeout` also emits `fragment_reply` findings.
 
 | Detector | Status | What triggers it |
 |---|---|---|
@@ -86,7 +88,7 @@ The full trigger rules, including severity, are in [`contracts/API.md`](contract
 The React dashboard has four views:
 
 - **Sessions:** every imported session with its pipeline, latency summary and counts of confirmed and suspected findings. Select two sessions to compare them.
-- **Investigation:** the transcript and event timeline beside the findings. Clicking an evidence item jumps to the referenced turn or event and highlights it. Each finding shows its status, root-cause confidence, missing evidence and next steps.
+- **Investigation:** the transcript and event timeline beside the findings. Clicking an evidence item jumps to the referenced turn or event and highlights it. Each finding shows its status, root-cause confidence, missing evidence and next steps. Separate experimental ML analysis and an optional per-finding AI Investigator keep descriptive measurements and generated hypotheses distinct from findings.
 - **Compare:** two sessions side by side, with which pipeline components differ, latency and turn-taking metrics, finding counts by category, and **caveats**. Examples are one session per side, more than one component differing, and synthetic data. A comparison never declares an overall "better model".
 - **Failure Fingerprints:** recurring observed patterns across sessions, linked to original findings and evidence.
 
@@ -108,6 +110,24 @@ application sessions support this pattern, including a clearly labeled role-conf
 Nano case. The separate regression excerpt duplicates that recording and
 is never counted again. Synthetic fixtures remain test-only.
 
+## Experimental ML Behavioral Analysis
+
+The Investigation view includes an experimental **Isolation Forest** baseline over six numeric telemetry features: median response latency, LLM TTFT, TTS TTFB, playback latency, transcription delay, and interrupted-agent-turn share. A fixed reference cohort is built from the recorded application sessions at API startup; requests do not refit or tune the model.
+
+The unusualness score describes behavioral deviation relative to that cohort, **not a probability of failure**. Descriptive robust deviations compare measurements with the reference median and range, with sample counts and missing measurements kept visible. They are not causal explanations or exact model attribution. This layer creates neither findings nor root-cause verdicts; deterministic findings remain the source of truth.
+
+The small cohort includes shared scripts and is not independent validation. Rankings may change when the reference cohort changes. See the [ML API contract](contracts/API.md#experimental-ml-behavioral-analysis) for feature, preprocessing and reproducibility details.
+
+## AI Failure Investigator
+
+The optional experimental Investigator helps engineers explore a selected finding without changing its diagnostic status. The server builds a bounded context from linked evidence and relevant neighboring records, applies a separate outbound privacy/redaction boundary, and assigns request-local references such as `R001`. Users explicitly preview this safe context before a separate generation action; generation never runs automatically or in the background.
+
+Results separate canonical observed records from **unverified hypotheses**, supporting and weakening evidence references, missing-evidence questions, and proposed debugging experiments. Strict structured-output validation rejects malformed output, invalid citations and obvious prohibited claims; failures are closed rather than repaired or replaced with fabricated results. Citation validity does not prove entailment or causation. **AI-generated results require human review.**
+
+A deterministic **mock/development provider** exercises the integration; its templates are test output, not real AI reasoning. An optional **OpenAI HTTP provider** requires explicit local mode and server-side credential configuration. Generation is disabled by default. Redaction minimizes outbound data but does not guarantee complete PII removal or control an external provider's retention policies.
+
+Generated analysis cannot modify deterministic findings, Failure Fingerprints, ML scores or stored sessions. Contexts and results are not persisted by the application. See the [investigator contract](contracts/API.md#investigator-evidence-preview-phase-1-only) and [OpenAI adapter boundary](contracts/API.md#investigator-openai-adapter-phase-3b).
+
 ## Architecture
 
 ```
@@ -115,11 +135,18 @@ LiveKit session_report.json
         │  agentdoctor import (allowlist sanitizer + privacy scan)
         ▼
 backend/data/sessions/*.json   ← normalized, sanitized Session documents
-        │
-        ▼
-FastAPI (read-only, GET only, localhost CORS)
-  /api/sessions · /api/sessions/{id} · /api/sessions/{id}/findings · /api/compare
-        │        detectors run on request; deterministic, no external calls
+        ├─ deterministic detectors → evidence-linked findings → Failure Fingerprints
+        └─ six telemetry features → fixed startup ML snapshot → unusualness + measurements
+
+Selected deterministic finding + linked records
+        → bounded/redacted context + request-local evidence references
+        → explicit preview → explicit generation (mock or opt-in OpenAI)
+        → strict validation → canonical evidence + unverified hypotheses/experiments
+
+FastAPI (local CORS; stored session data remains unchanged)
+  GET  /api/sessions · /api/sessions/{id} · /api/sessions/{id}/findings
+       /api/sessions/{id}/ml-analysis · /api/fingerprints · /api/compare
+  POST /api/sessions/{id}/investigator/context · /api/sessions/{id}/investigator
         ▼
 React + TypeScript dashboard (Vite)   ← or mock mode from contracts/examples
 ```
@@ -128,6 +155,8 @@ React + TypeScript dashboard (Vite)   ← or mock mode from contracts/examples
 backend/            Python 3.12 · uv · FastAPI · pydantic v2
   src/agentdoctor/  models (schemas), ingest (sanitizer), store, compare, api, cli
     detectors/      one module per failure area
+    anomalies/      telemetry features, fixed Isolation Forest baseline, descriptive measurements
+    investigator/   bounded context, privacy boundary, providers, validation, canonical citations
   data/sessions/    11 sanitized demo sessions
   tests/            pytest: synthetic detector cases, real-session checks, API smoke tests
   scripts/          regenerates contracts/ from the running code
@@ -139,10 +168,10 @@ The API contract in `contracts/` is the boundary between backend and frontend. A
 
 ## Technology
 
-- **Backend:** Python 3.12, FastAPI, pydantic v2, uvicorn, uv, pytest
+- **Backend:** Python 3.12, FastAPI, pydantic v2, uvicorn, uv, pytest; scikit-learn for experimental ML and httpx for the optional OpenAI Responses adapter
 - **Frontend:** React 19, TypeScript 5.8, React Router 7, Vite 6, Vitest, Testing Library (jsdom)
 - **Data:** LiveKit Agents session reports (developed against SDK 1.8.8)
-- **No database, no auth, no cloud services, no paid APIs.** Everything runs locally.
+- **Local by default:** deterministic diagnosis and ML analysis run locally; no database is required. Investigator generation is disabled by default, with a local mock mode for development. The optional external provider requires explicit enablement and external API configuration. This is a local developer tool, not a deployed authenticated service.
 
 ## Run locally
 
@@ -173,18 +202,21 @@ To try the dashboard without the backend, start it in mock mode with `VITE_USE_M
 These [synthetic fixtures](backend/tests/fixtures/synthetic_faults/) are authored validation data, **not real production sessions**; they are not loaded into the application. The STT omission is known by construction, but the detector still reports `suspected` because it does not receive the test's reference ground truth. Controlled tests do not establish real-world accuracy or prove a root cause.
 
 ```bash
-cd backend && uv run pytest          # 172 tests
-cd frontend && npm test              # 31 frontend tests
+cd backend && uv run pytest          # offline backend suite; OpenAI HTTP is mocked/blocked
+cd frontend && npm test              # component/data tests; live suite skipped by default
 cd frontend && npm run typecheck && npm run build
 cd frontend && npm run test:live     # opt-in tests against a running API + Vite server
 ```
+
+**Latest verified offline results:** 362 backend tests and 63 frontend tests passed; the 18 network-dependent live integration tests were explicitly disabled/skipped. TypeScript typecheck, production build, contract/example determinism, OpenAPI and TypeScript contract parity, and privacy/sanitization checks passed. These results do not establish real-model grounding or external-provider end-to-end validation.
 
 - **Backend:**
   - Synthetic positive and negative cases for every detector.
   - Invariants on all 11 real sessions. Every evidence ID resolves, speech-to-text findings are never confirmed, and every unconfirmed cause lists its missing evidence.
   - Expected results checked manually against the transcripts.
   - Ingest, sanitization and API smoke tests.
-- **Live suite (`npm run test:live`):** opens all eleven sessions, follows every evidence link, compares all 55 session pairs, and checks CORS and 404s against the real API. For setup, see [`frontend/README.md`](frontend/README.md).
+  - Investigator context/privacy, strict output validation, mock and OpenAI-adapter tests using mocked HTTP; provider errors, cancellation, request limits and unchanged deterministic/ML invariants. Normal pytest/CI makes no real OpenAI request.
+- **Live suite (`npm run test:live`):** 18 opt-in tests open all eleven sessions, follow every evidence link, compare all 55 session pairs, and check CORS and 404s against the local API. They require running API/Vite servers and were not run in the final offline verification. For setup, see [`frontend/README.md`](frontend/README.md).
 
 ## Demo data and privacy
 
@@ -214,8 +246,11 @@ uv run python scripts/build_contract_examples.py   # refresh contracts/
 
 **Implemented:**
 - Sanitizing importer and privacy scan
-- 10 deterministic detectors
-- Read-only REST API with an OpenAPI contract
+- 11 deterministic detector types
+- REST API with an OpenAPI contract; read-only session queries and explicit, non-persistent investigator POSTs
+- Failure Fingerprints for recurring observed patterns, with recurrence and confounding caveats
+- Experimental ML Behavioral Analysis: fixed-reference Isolation Forest scoring and descriptive measurements, separate from diagnosis
+- Optional experimental AI Failure Investigator: bounded evidence packets, privacy boundary, strict validation, deterministic mock and opt-in OpenAI adapter; unverified hypotheses require review
 - Session comparison
 - React dashboard with Sessions, Investigation, Failure Fingerprints and Compare views, evidence linking, mock mode, light and dark themes
 - Backend, frontend and live integration tests
@@ -223,6 +258,5 @@ uv run python scripts/build_contract_examples.py   # refresh contracts/
 **Not implemented:**
 - Audio analysis or playback
 - Uploading sessions through the UI (import is a CLI step)
-- LLM-assisted explanations
 - Multi-run statistical comparison
 - Authentication, persistence beyond JSON files, deployment
