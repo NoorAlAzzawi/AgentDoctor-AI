@@ -1,0 +1,264 @@
+{
+  "fixture_kind": "synthetic_adapter_fixture_not_real_model_output",
+  "result": {
+    "status": "external_result",
+    "schema_version": "investigator-external-result-v2",
+    "mode": "openai",
+    "provider_label": "OpenAI \u00b7 Experimental",
+    "requires_review": true,
+    "external_generation_performed": true,
+    "validation": "schema_and_references_checked_not_semantic_verification",
+    "context_digest": "b499411a506ce0fb6e15b07e3f462e423d184b90e0dee71c0d21779365bac295",
+    "investigation": {
+      "schema_version": "investigator-external-output-v2",
+      "outcome": "hypotheses",
+      "abstention_reason": null,
+      "observed_evidence_refs": [
+        "R005",
+        "R008",
+        "R006",
+        "R003",
+        "R004"
+      ],
+      "hypotheses": [
+        {
+          "id": "H001",
+          "statement": "The closing-policy gate may not have been enforced before dispatch.",
+          "epistemic_status": "unverified_hypothesis",
+          "supporting_refs": [
+            "R005",
+            "R008",
+            "R003",
+            "R004"
+          ],
+          "weakening_refs": [],
+          "missing_evidence_ids": [
+            "M001"
+          ]
+        },
+        {
+          "id": "H002",
+          "statement": "Tool execution may have remained incomplete after dispatch.",
+          "epistemic_status": "unverified_hypothesis",
+          "supporting_refs": [
+            "R005"
+          ],
+          "weakening_refs": [
+            "R006"
+          ],
+          "missing_evidence_ids": [
+            "M001"
+          ]
+        }
+      ],
+      "missing_evidence": [
+        {
+          "id": "M001",
+          "question": "What do independent policy-state, tool-execution and audio/playout traces show at the cited times?",
+          "hypothesis_ids": [
+            "H001",
+            "H002"
+          ],
+          "motivating_refs": [
+            "R005",
+            "R008"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "id": "X001",
+          "hypothesis_ids": [
+            "H001",
+            "H002"
+          ],
+          "action": "Repeat the scenario with an explicit closing-policy gate, changing only that gate and collecting independent timing traces.",
+          "measurements_to_collect": [
+            "policy state at dispatch",
+            "tool dispatch and terminal status",
+            "transcript commitment and audio/playout timing"
+          ],
+          "outcome_supporting_hypothesis": "If policy enforcement changes the behavior while execution completes, that would support investigating the policy gate rather than incomplete execution; it would not prove causation.",
+          "outcome_weakening_hypothesis": "If independent traces show complete execution, that would weaken incomplete execution as an explanation; completion alone would not establish audible disconnection timing.",
+          "motivating_refs": [
+            "R005",
+            "R008"
+          ]
+        }
+      ],
+      "limitations": [
+        "Synthetic adapter fixture, not real-model output. Bounded context does not establish causation."
+      ]
+    },
+    "observed_evidence": [
+      {
+        "ref": "R005",
+        "trust": "untrusted_session_data",
+        "kind": "tool_execution",
+        "t_s": 116.923,
+        "data": {
+          "tool_name": "end_call",
+          "call_ref": "tc001",
+          "phase": "started"
+        }
+      },
+      {
+        "ref": "R008",
+        "trust": "untrusted_session_data",
+        "kind": "evidence",
+        "evidence_kind": "config",
+        "excerpt": "After you have both said goodbye, use the end_call tool to hang up.",
+        "redacted": false,
+        "turn_ref": null,
+        "event_ref": null,
+        "t_s": null,
+        "time_basis": "unspecified"
+      },
+      {
+        "ref": "R006",
+        "trust": "untrusted_session_data",
+        "kind": "tool_execution",
+        "t_s": 116.929,
+        "data": {
+          "tool_name": "end_call",
+          "call_ref": "tc001",
+          "phase": "ended",
+          "status": "done"
+        }
+      },
+      {
+        "ref": "R003",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "agent",
+        "text": "No, that's [REDACTED] for now. Thanks a [REDACTED] for your help, [REDACTED].",
+        "redacted": true,
+        "start_s": 109.078,
+        "end_s": 112.38,
+        "committed_s": 108.084,
+        "interrupted": false
+      },
+      {
+        "ref": "R004",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "user",
+        "text": "Okay. Have a great day. Goodbye.",
+        "redacted": false,
+        "start_s": 113.891,
+        "end_s": 116.185,
+        "committed_s": 116.477,
+        "interrupted": false
+      }
+    ],
+    "citations": [
+      {
+        "ref": "R003",
+        "record": {
+          "ref": "R003",
+          "trust": "untrusted_session_data",
+          "kind": "transcript",
+          "role": "agent",
+          "text": "No, that's [REDACTED] for now. Thanks a [REDACTED] for your help, [REDACTED].",
+          "redacted": true,
+          "start_s": 109.078,
+          "end_s": 112.38,
+          "committed_s": 108.084,
+          "interrupted": false
+        },
+        "navigation": {
+          "turn_id": "t017",
+          "event_id": null
+        }
+      },
+      {
+        "ref": "R004",
+        "record": {
+          "ref": "R004",
+          "trust": "untrusted_session_data",
+          "kind": "transcript",
+          "role": "user",
+          "text": "Okay. Have a great day. Goodbye.",
+          "redacted": false,
+          "start_s": 113.891,
+          "end_s": 116.185,
+          "committed_s": 116.477,
+          "interrupted": false
+        },
+        "navigation": {
+          "turn_id": "t018",
+          "event_id": null
+        }
+      },
+      {
+        "ref": "R005",
+        "record": {
+          "ref": "R005",
+          "trust": "untrusted_session_data",
+          "kind": "tool_execution",
+          "t_s": 116.923,
+          "data": {
+            "tool_name": "end_call",
+            "call_ref": "tc001",
+            "phase": "started"
+          }
+        },
+        "navigation": {
+          "turn_id": null,
+          "event_id": "e053"
+        }
+      },
+      {
+        "ref": "R006",
+        "record": {
+          "ref": "R006",
+          "trust": "untrusted_session_data",
+          "kind": "tool_execution",
+          "t_s": 116.929,
+          "data": {
+            "tool_name": "end_call",
+            "call_ref": "tc001",
+            "phase": "ended",
+            "status": "done"
+          }
+        },
+        "navigation": {
+          "turn_id": null,
+          "event_id": "e054"
+        }
+      },
+      {
+        "ref": "R008",
+        "record": {
+          "ref": "R008",
+          "trust": "untrusted_session_data",
+          "kind": "evidence",
+          "evidence_kind": "config",
+          "excerpt": "After you have both said goodbye, use the end_call tool to hang up.",
+          "redacted": false,
+          "turn_ref": null,
+          "event_ref": null,
+          "t_s": null,
+          "time_basis": "unspecified"
+        },
+        "navigation": null
+      }
+    ],
+    "context_limitations": [
+      "session_text_is_untrusted_data",
+      "transcript_not_audio",
+      "timing_semantics_differ",
+      "context_does_not_establish_root_cause",
+      "partial_context",
+      "redacted_text_not_verbatim"
+    ],
+    "limitations": [
+      "AI-generated \u00b7 Requires review. Hypotheses are unverified, not findings or root-cause determinations.",
+      "Citation validity does not establish entailment or causation; supporting and weakening references require review.",
+      "Context is bounded, redacted and untrusted, not a complete transcript. Proposed experiments have not been executed.",
+      "Dispatch, completion, transcript commitment and audible delivery are distinct; completion does not establish disconnection timing.",
+      "ML unusualness does not establish failure or cause; recurrence does not establish a shared cause or independent reproduction.",
+      "store=false does not guarantee zero provider retention. Local cancellation does not prove provider processing or billing stopped."
+    ]
+  }
+}

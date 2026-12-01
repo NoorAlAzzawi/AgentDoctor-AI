@@ -1,0 +1,179 @@
+{
+  "status": "preview_only",
+  "context_digest": "b499411a506ce0fb6e15b07e3f462e423d184b90e0dee71c0d21779365bac295",
+  "context": {
+    "schema_version": "investigator-context-v1",
+    "privacy_policy_version": "outbound-v1",
+    "case_ref": "case001",
+    "finding_ref": "R001",
+    "evidence_refs": [
+      "R007",
+      "R008",
+      "R009",
+      "R010",
+      "R011"
+    ],
+    "records": [
+      {
+        "ref": "R001",
+        "trust": "untrusted_session_data",
+        "kind": "finding",
+        "detector": "premature_end_call",
+        "category": "tool_execution",
+        "status": "confirmed"
+      },
+      {
+        "ref": "R002",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "user",
+        "text": "[REDACTED]. Is there anything else I can help you with?",
+        "redacted": true,
+        "start_s": 104.392,
+        "end_s": 107.486,
+        "committed_s": 107.778,
+        "interrupted": false
+      },
+      {
+        "ref": "R003",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "agent",
+        "text": "No, that's [REDACTED] for now. Thanks a [REDACTED] for your help, [REDACTED].",
+        "redacted": true,
+        "start_s": 109.078,
+        "end_s": 112.38,
+        "committed_s": 108.084,
+        "interrupted": false
+      },
+      {
+        "ref": "R004",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "user",
+        "text": "Okay. Have a great day. Goodbye.",
+        "redacted": false,
+        "start_s": 113.891,
+        "end_s": 116.185,
+        "committed_s": 116.477,
+        "interrupted": false
+      },
+      {
+        "ref": "R005",
+        "trust": "untrusted_session_data",
+        "kind": "tool_execution",
+        "t_s": 116.923,
+        "data": {
+          "tool_name": "end_call",
+          "call_ref": "tc001",
+          "phase": "started"
+        }
+      },
+      {
+        "ref": "R006",
+        "trust": "untrusted_session_data",
+        "kind": "tool_execution",
+        "t_s": 116.929,
+        "data": {
+          "tool_name": "end_call",
+          "call_ref": "tc001",
+          "phase": "ended",
+          "status": "done"
+        }
+      },
+      {
+        "ref": "R007",
+        "trust": "untrusted_session_data",
+        "kind": "evidence",
+        "evidence_kind": "event",
+        "excerpt": "[REDACTED]=[REDACTED] ; [REDACTED]=started",
+        "redacted": true,
+        "turn_ref": null,
+        "event_ref": "R005",
+        "t_s": 116.923,
+        "time_basis": "event"
+      },
+      {
+        "ref": "R008",
+        "trust": "untrusted_session_data",
+        "kind": "evidence",
+        "evidence_kind": "config",
+        "excerpt": "After you have both said goodbye, use the end_call tool to hang up.",
+        "redacted": false,
+        "turn_ref": null,
+        "event_ref": null,
+        "t_s": null,
+        "time_basis": "unspecified"
+      },
+      {
+        "ref": "R009",
+        "trust": "untrusted_session_data",
+        "kind": "evidence",
+        "evidence_kind": "transcript",
+        "excerpt": "No, that's [REDACTED] for now. Thanks a [REDACTED] for your help, [REDACTED].",
+        "redacted": true,
+        "turn_ref": "R003",
+        "event_ref": null,
+        "t_s": 108.084,
+        "time_basis": "commit"
+      },
+      {
+        "ref": "R010",
+        "trust": "untrusted_session_data",
+        "kind": "evidence",
+        "evidence_kind": "transcript",
+        "excerpt": "Okay. Have a great day. Goodbye.",
+        "redacted": false,
+        "turn_ref": "R004",
+        "event_ref": null,
+        "t_s": 116.477,
+        "time_basis": "commit"
+      },
+      {
+        "ref": "R011",
+        "trust": "untrusted_session_data",
+        "kind": "evidence",
+        "evidence_kind": "event",
+        "excerpt": "[REDACTED]=[REDACTED] ; [REDACTED]=ended; [REDACTED]=done",
+        "redacted": true,
+        "turn_ref": null,
+        "event_ref": "R006",
+        "t_s": 116.929,
+        "time_basis": "event"
+      }
+    ],
+    "known_gaps": [
+      {
+        "ref": "R012",
+        "description": "The [REDACTED] trace explaining the dispatch",
+        "redacted": true,
+        "origin": "detector_missing_evidence"
+      },
+      {
+        "ref": "R013",
+        "description": "[REDACTED] or [REDACTED] confirmation of when farewells and disconnection occurred",
+        "redacted": true,
+        "origin": "detector_missing_evidence"
+      }
+    ],
+    "coverage": {
+      "transcript_scope": "selected_turns",
+      "total_turn_count": 18,
+      "included_turn_count": 3,
+      "omitted_turn_count": 15,
+      "omitted_event_count": 54,
+      "neighboring_turns": 1,
+      "truncated": false
+    },
+    "limitation_codes": [
+      "preview_only_no_generation",
+      "session_text_is_untrusted_data",
+      "transcript_not_audio",
+      "timing_semantics_differ",
+      "context_does_not_establish_root_cause",
+      "partial_context",
+      "redacted_text_not_verbatim"
+    ]
+  },
+  "generation_performed": false
+}

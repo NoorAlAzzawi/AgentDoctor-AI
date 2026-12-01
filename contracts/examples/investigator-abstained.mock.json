@@ -1,0 +1,276 @@
+{
+  "status": "mock_result",
+  "schema_version": "investigator-result-v1",
+  "mode": "mock",
+  "provider_label": "Deterministic mock / test output \u2014 no LLM called",
+  "requires_review": true,
+  "external_generation_performed": false,
+  "validation": "schema_and_references_checked_not_semantic_verification",
+  "context_digest": "b77c3f20f0f0eab0be1bb0f9869c9ba4d0a0e97b9ec27a131086efa017dad19b",
+  "investigation": {
+    "schema_version": "investigator-output-v1",
+    "outcome": "abstained",
+    "abstention_reason": "unsupported_mock_context",
+    "observed_evidence_refs": [
+      "R002",
+      "R003",
+      "R004",
+      "R005",
+      "R006",
+      "R007",
+      "R008",
+      "R009"
+    ],
+    "hypotheses": [],
+    "missing_evidence": [],
+    "experiments": []
+  },
+  "observed_evidence": [
+    {
+      "ref": "R002",
+      "trust": "untrusted_session_data",
+      "kind": "transcript",
+      "role": "user",
+      "text": "[REDACTED] check. I also have a [REDACTED] at [REDACTED] next [REDACTED]. Would that be [REDACTED]?",
+      "redacted": true,
+      "start_s": 185.52,
+      "end_s": 193.808,
+      "committed_s": 194.246,
+      "interrupted": false
+    },
+    {
+      "ref": "R003",
+      "trust": "untrusted_session_data",
+      "kind": "transcript",
+      "role": "agent",
+      "text": "Yes, that works [REDACTED]. [REDACTED] take the [REDACTED] at [REDACTED] .",
+      "redacted": true,
+      "start_s": 195.006,
+      "end_s": 200.512,
+      "committed_s": 194.403,
+      "interrupted": false
+    },
+    {
+      "ref": "R004",
+      "trust": "untrusted_session_data",
+      "kind": "transcript",
+      "role": "user",
+      "text": "[REDACTED], [REDACTED] sorry, that [REDACTED] is no longer available.",
+      "redacted": true,
+      "start_s": 195.331,
+      "end_s": 209.411,
+      "committed_s": 209.702,
+      "interrupted": false
+    },
+    {
+      "ref": "R005",
+      "trust": "untrusted_session_data",
+      "kind": "agent_state",
+      "t_s": 195.007,
+      "data": {
+        "from": "thinking",
+        "to": "speaking"
+      }
+    },
+    {
+      "ref": "R006",
+      "trust": "untrusted_session_data",
+      "kind": "user_state",
+      "t_s": 195.331,
+      "data": {
+        "from": "listening",
+        "to": "speaking"
+      }
+    },
+    {
+      "ref": "R007",
+      "trust": "untrusted_session_data",
+      "kind": "user_state",
+      "t_s": 195.51,
+      "data": {
+        "from": "speaking",
+        "to": "listening"
+      }
+    },
+    {
+      "ref": "R008",
+      "trust": "untrusted_session_data",
+      "kind": "agent_state",
+      "t_s": 195.882,
+      "data": {
+        "from": "speaking",
+        "to": "listening"
+      }
+    },
+    {
+      "ref": "R009",
+      "trust": "untrusted_session_data",
+      "kind": "false_interruption",
+      "t_s": 198.089,
+      "data": {
+        "resumed": true
+      }
+    }
+  ],
+  "citations": [
+    {
+      "ref": "R002",
+      "record": {
+        "ref": "R002",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "user",
+        "text": "[REDACTED] check. I also have a [REDACTED] at [REDACTED] next [REDACTED]. Would that be [REDACTED]?",
+        "redacted": true,
+        "start_s": 185.52,
+        "end_s": 193.808,
+        "committed_s": 194.246,
+        "interrupted": false
+      },
+      "navigation": {
+        "turn_id": "t030",
+        "event_id": null
+      }
+    },
+    {
+      "ref": "R003",
+      "record": {
+        "ref": "R003",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "agent",
+        "text": "Yes, that works [REDACTED]. [REDACTED] take the [REDACTED] at [REDACTED] .",
+        "redacted": true,
+        "start_s": 195.006,
+        "end_s": 200.512,
+        "committed_s": 194.403,
+        "interrupted": false
+      },
+      "navigation": {
+        "turn_id": "t031",
+        "event_id": null
+      }
+    },
+    {
+      "ref": "R004",
+      "record": {
+        "ref": "R004",
+        "trust": "untrusted_session_data",
+        "kind": "transcript",
+        "role": "user",
+        "text": "[REDACTED], [REDACTED] sorry, that [REDACTED] is no longer available.",
+        "redacted": true,
+        "start_s": 195.331,
+        "end_s": 209.411,
+        "committed_s": 209.702,
+        "interrupted": false
+      },
+      "navigation": {
+        "turn_id": "t032",
+        "event_id": null
+      }
+    },
+    {
+      "ref": "R005",
+      "record": {
+        "ref": "R005",
+        "trust": "untrusted_session_data",
+        "kind": "agent_state",
+        "t_s": 195.007,
+        "data": {
+          "from": "thinking",
+          "to": "speaking"
+        }
+      },
+      "navigation": {
+        "turn_id": null,
+        "event_id": "e093"
+      }
+    },
+    {
+      "ref": "R006",
+      "record": {
+        "ref": "R006",
+        "trust": "untrusted_session_data",
+        "kind": "user_state",
+        "t_s": 195.331,
+        "data": {
+          "from": "listening",
+          "to": "speaking"
+        }
+      },
+      "navigation": {
+        "turn_id": null,
+        "event_id": "e094"
+      }
+    },
+    {
+      "ref": "R007",
+      "record": {
+        "ref": "R007",
+        "trust": "untrusted_session_data",
+        "kind": "user_state",
+        "t_s": 195.51,
+        "data": {
+          "from": "speaking",
+          "to": "listening"
+        }
+      },
+      "navigation": {
+        "turn_id": null,
+        "event_id": "e095"
+      }
+    },
+    {
+      "ref": "R008",
+      "record": {
+        "ref": "R008",
+        "trust": "untrusted_session_data",
+        "kind": "agent_state",
+        "t_s": 195.882,
+        "data": {
+          "from": "speaking",
+          "to": "listening"
+        }
+      },
+      "navigation": {
+        "turn_id": null,
+        "event_id": "e096"
+      }
+    },
+    {
+      "ref": "R009",
+      "record": {
+        "ref": "R009",
+        "trust": "untrusted_session_data",
+        "kind": "false_interruption",
+        "t_s": 198.089,
+        "data": {
+          "resumed": true
+        }
+      },
+      "navigation": {
+        "turn_id": null,
+        "event_id": "e098"
+      }
+    }
+  ],
+  "context_limitations": [
+    "session_text_is_untrusted_data",
+    "transcript_not_audio",
+    "timing_semantics_differ",
+    "context_does_not_establish_root_cause",
+    "partial_context",
+    "redacted_text_not_verbatim"
+  ],
+  "limitations": [
+    "Mock / Development Mode: deterministic test templates, not an LLM or real AI reasoning.",
+    "AI-generated \u00b7 Requires review is an interface label; this output is generated only by a deterministic mock.",
+    "This validates integration mechanics, not real-model grounding, semantic entailment or causation.",
+    "Supporting and weakening references require engineering review. Hypotheses are unverified and may be contradicted by the cited evidence.",
+    "The execution-state hypothesis concerns what followed dispatch; it is not an explanation of why dispatch occurred early.",
+    "Deterministic findings, Failure Fingerprints and ML Behavioral Analysis are unchanged and authoritative within their existing meanings.",
+    "Dispatch, completion, transcript commitment and audible delivery are distinct; terminal done does not establish audible disconnection timing.",
+    "Context is bounded, redacted and untrusted; it is not the complete transcript. Proposed experiments have not been executed."
+  ]
+}

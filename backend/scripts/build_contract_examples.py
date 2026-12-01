@@ -9,7 +9,9 @@ in it is looked up from session s03's data (ids, timestamps, text), not typed in
 """
 
 import json
+import asyncio
 from pathlib import Path
+import httpx
 
 from fastapi.testclient import TestClient
 
@@ -23,6 +25,12 @@ from agentdoctor.models import (
     TimeRange,
 )
 from agentdoctor.store import load_session
+from agentdoctor.investigator.providers import DisabledProvider, MockProvider
+from agentdoctor.investigator.openai_provider import OpenAIProvider
+from agentdoctor.investigator.service import investigate
+from agentdoctor.investigator.output_models import GenerationRequest
+from agentdoctor.investigator.models import InvestigatorContext
+from agentdoctor.detectors import run_detectors
 
 OUT = Path(__file__).resolve().parents[2] / "contracts"
 SESSION_A, SESSION_B = "s03-workshop-ab-script", "s04-recommended-ab-script"
@@ -132,6 +140,53 @@ def generate(client: TestClient) -> None:
     write("examples/findings.json", client.get(f"/api/sessions/{SESSION_A}/findings").json())
     write("examples/compare.json", client.get(f"/api/compare?a={SESSION_A}&b={SESSION_B}").json())
     write("examples/fingerprints.json", client.get("/api/fingerprints").json())
+    # Preview only: no provider, generated hypotheses or persisted runtime context.
+    investigation_id = "s09-recommended-closing-policy"
+    finding_id = client.get(f"/api/sessions/{investigation_id}/findings").json()["findings"][0]["id"]
+    preview = client.post(f"/api/sessions/{investigation_id}/investigator/context", json={"finding_id": finding_id})
+    preview.raise_for_status()
+    write("examples/investigator-context.json", preview.json())
+    # Contract fixtures explicitly select local providers, independent of the
+    # developer's environment. No runtime context/result is persisted by the API.
+    original_provider = client.app.state.investigator_provider
+    try:
+        client.app.state.investigator_provider = DisabledProvider()
+        write("examples/investigator-capabilities.json", client.get("/api/investigator/capabilities").json())
+        client.app.state.investigator_provider = MockProvider()
+        result = client.post(f"/api/sessions/{investigation_id}/investigator", json={
+            "finding_id": finding_id, "context_digest": preview.json()["context_digest"]})
+        result.raise_for_status()
+        write("examples/investigator-result.mock.json", result.json())
+        # Synthetic adapter fixture, NEVER a real model response. MockTransport
+        # prevents network access; no environment credentials are read here.
+        draft = result.json()["investigation"]
+        draft["schema_version"] = "investigator-external-output-v2"
+        draft["limitations"] = ["Synthetic adapter fixture, not real-model output. Bounded context does not establish causation."]
+        async def external_fixture():
+            envelope = {"status": "completed", "error": None, "output": [{"type": "message",
+                "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": json.dumps(draft)}]}]}
+            provider = OpenAIProvider("offline-dummy-credential", transport=httpx.MockTransport(
+                lambda _: httpx.Response(200, json=envelope)))
+            session = load_session(investigation_id)
+            finding = next(f for f in run_detectors(session) if f.id == finding_id)
+            try:
+                return await investigate(session, finding, GenerationRequest(finding_id=finding_id,
+                    context_digest=preview.json()["context_digest"]), provider)
+            finally:
+                await provider.aclose()
+        write("examples/investigator-result.external.synthetic.json", {
+            "fixture_kind": "synthetic_adapter_fixture_not_real_model_output",
+            "result": asyncio.run(external_fixture()).model_dump(mode="json")})
+        other_id = SESSION_A
+        other_finding = client.get(f"/api/sessions/{other_id}/findings").json()["findings"][0]["id"]
+        other_preview = client.post(f"/api/sessions/{other_id}/investigator/context", json={"finding_id": other_finding})
+        other_preview.raise_for_status()
+        abstained = client.post(f"/api/sessions/{other_id}/investigator", json={
+            "finding_id": other_finding, "context_digest": other_preview.json()["context_digest"]})
+        abstained.raise_for_status()
+        write("examples/investigator-abstained.mock.json", abstained.json())
+    finally:
+        client.app.state.investigator_provider = original_provider
     # Every session's detail and findings, so the frontend's mock mode can open any session.
     for summary in client.get("/api/sessions").json():
         sid = summary["id"]

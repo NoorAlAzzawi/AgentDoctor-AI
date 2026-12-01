@@ -33,6 +33,13 @@
 .ml-measurement dd { margin: 0; }
 .ml-support { border-inline-start: 2px solid var(--accent); padding-inline-start: 10px; font-size: .85rem; }
 .ml-digest { overflow-wrap: anywhere; }
+.investigator-section { border: 1px dashed var(--line); border-radius: 8px; padding: 14px; margin-top: 16px; }
+.investigator-section pre { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.investigator-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.investigator-output { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.investigator-output h6 { font-size: .85rem; margin: 12px 0; }
+.investigator-hypothesis { background: var(--panel2); border: 1px solid var(--line); padding: 12px; margin-block: 12px; border-radius: 6px; }
+.investigator-citation { border-inline-start: 2px solid var(--line); padding-inline-start: 10px; margin-block: 10px; overflow-wrap: anywhere; }
 * {
   box-sizing: border-box;
 }

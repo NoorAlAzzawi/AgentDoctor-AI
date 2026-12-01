@@ -5,6 +5,89 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/investigator/capabilities": {
+      "get": {
+        "summary": "Investigator Capabilities",
+        "operationId": "investigator_capabilities_api_investigator_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/InvestigatorCapabilities"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ExternalCapabilities"
+                    }
+                  ],
+                  "title": "Response Investigator Capabilities Api Investigator Capabilities Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{session_id}/investigator": {
+      "post": {
+        "summary": "Generate Investigation",
+        "operationId": "generate_investigation_api_sessions__session_id__investigator_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/InvestigatorResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ExternalResult"
+                    }
+                  ],
+                  "title": "Response Generate Investigation Api Sessions  Session Id  Investigator Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "Health",
@@ -172,6 +255,55 @@
         }
       }
     },
+    "/api/sessions/{session_id}/investigator/context": {
+      "post": {
+        "summary": "Investigator Context",
+        "operationId": "investigator_context_api_sessions__session_id__investigator_context_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/compare": {
       "get": {
         "summary": "Compare",
@@ -241,6 +373,192 @@
   },
   "components": {
     "schemas": {
+      "AnnotationRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "annotation",
+            "title": "Kind",
+            "default": "annotation"
+          },
+          "code": {
+            "type": "string",
+            "const": "role_confounded",
+            "title": "Code"
+          },
+          "origin": {
+            "type": "string",
+            "const": "dataset_annotation",
+            "title": "Origin",
+            "default": "dataset_annotation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "code"
+        ],
+        "title": "AnnotationRecord"
+      },
+      "CitationView": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/FindingRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TranscriptRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StateRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FalseInterruptionRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OverlapRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CloseRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ToolRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MetricRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ConfigRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EvidenceRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AnnotationRecord"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "agent_state": "#/components/schemas/StateRecord",
+                    "annotation": "#/components/schemas/AnnotationRecord",
+                    "config": "#/components/schemas/ConfigRecord",
+                    "evidence": "#/components/schemas/EvidenceRecord",
+                    "false_interruption": "#/components/schemas/FalseInterruptionRecord",
+                    "finding": "#/components/schemas/FindingRecord",
+                    "metric": "#/components/schemas/MetricRecord",
+                    "overlapping_speech": "#/components/schemas/OverlapRecord",
+                    "session_close": "#/components/schemas/CloseRecord",
+                    "tool_execution": "#/components/schemas/ToolRecord",
+                    "transcript": "#/components/schemas/TranscriptRecord",
+                    "user_state": "#/components/schemas/StateRecord"
+                  }
+                }
+              },
+              {
+                "$ref": "#/components/schemas/KnownGap"
+              }
+            ],
+            "title": "Record"
+          },
+          "navigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NavigationTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "record",
+          "navigation"
+        ],
+        "title": "CitationView"
+      },
+      "CloseData": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "user_initiated",
+              "participant_disconnected",
+              "job_shutdown",
+              "error",
+              "unknown"
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CloseData"
+      },
+      "CloseRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "session_close",
+            "title": "Kind",
+            "default": "session_close"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CloseData"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "t_s",
+          "data"
+        ],
+        "title": "CloseRecord"
+      },
       "ComparedMetric": {
         "properties": {
           "key": {
@@ -365,6 +683,145 @@
         ],
         "title": "Comparison"
       },
+      "ConfigRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "config",
+            "title": "Kind",
+            "default": "config"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "allow_interruptions",
+              "min_interruption_duration_s",
+              "min_endpointing_delay_s",
+              "max_endpointing_delay_s",
+              "preemptive_generation"
+            ],
+            "title": "Key"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "key",
+          "value"
+        ],
+        "title": "ConfigRecord"
+      },
+      "ContextPreview": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "preview_only",
+            "title": "Status",
+            "default": "preview_only"
+          },
+          "context_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Context Digest"
+          },
+          "context": {
+            "$ref": "#/components/schemas/InvestigatorContext"
+          },
+          "generation_performed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Generation Performed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "context_digest",
+          "context"
+        ],
+        "title": "ContextPreview"
+      },
+      "Coverage": {
+        "properties": {
+          "transcript_scope": {
+            "type": "string",
+            "const": "selected_turns",
+            "title": "Transcript Scope",
+            "default": "selected_turns"
+          },
+          "total_turn_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Turn Count"
+          },
+          "included_turn_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Included Turn Count"
+          },
+          "omitted_turn_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Omitted Turn Count"
+          },
+          "omitted_event_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Omitted Event Count"
+          },
+          "neighboring_turns": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "title": "Neighboring Turns"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total_turn_count",
+          "included_turn_count",
+          "omitted_turn_count",
+          "omitted_event_count",
+          "neighboring_turns",
+          "truncated"
+        ],
+        "title": "Coverage"
+      },
       "Evidence": {
         "properties": {
           "kind": {
@@ -426,6 +883,665 @@
           "value"
         ],
         "title": "Evidence"
+      },
+      "EvidenceRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "evidence",
+            "title": "Kind",
+            "default": "evidence"
+          },
+          "evidence_kind": {
+            "type": "string",
+            "enum": [
+              "transcript",
+              "metric",
+              "event",
+              "config"
+            ],
+            "title": "Evidence Kind"
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 1600,
+            "title": "Excerpt"
+          },
+          "redacted": {
+            "type": "boolean",
+            "title": "Redacted"
+          },
+          "turn_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^R[0-9]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turn Ref"
+          },
+          "event_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^R[0-9]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Ref"
+          },
+          "t_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T S"
+          },
+          "time_basis": {
+            "type": "string",
+            "enum": [
+              "speech_start",
+              "speech_end",
+              "commit",
+              "event",
+              "unspecified"
+            ],
+            "title": "Time Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "evidence_kind",
+          "excerpt",
+          "redacted",
+          "turn_ref",
+          "event_ref",
+          "t_s",
+          "time_basis"
+        ],
+        "title": "EvidenceRecord"
+      },
+      "Experiment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^X[0-9]{3}$",
+            "title": "Id"
+          },
+          "hypothesis_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^H[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Hypothesis Ids"
+          },
+          "action": {
+            "type": "string",
+            "const": "Repeat the scenario with an explicit closing-policy gate, changing only that gate and collecting independent timing traces.",
+            "title": "Action"
+          },
+          "measurements_to_collect": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "policy state at dispatch",
+                "tool dispatch and terminal status",
+                "transcript commitment and audio/playout timing"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Measurements To Collect"
+          },
+          "outcome_supporting_hypothesis": {
+            "type": "string",
+            "const": "If policy enforcement changes the behavior while execution completes, that would support investigating the policy gate rather than incomplete execution; it would not prove causation.",
+            "title": "Outcome Supporting Hypothesis"
+          },
+          "outcome_weakening_hypothesis": {
+            "type": "string",
+            "const": "If independent traces show complete execution, that would weaken incomplete execution as an explanation; completion alone would not establish audible disconnection timing.",
+            "title": "Outcome Weakening Hypothesis"
+          },
+          "motivating_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Motivating Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "hypothesis_ids",
+          "action",
+          "measurements_to_collect",
+          "outcome_supporting_hypothesis",
+          "outcome_weakening_hypothesis",
+          "motivating_refs"
+        ],
+        "title": "Experiment"
+      },
+      "ExternalCapabilities": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "openai",
+            "title": "Mode",
+            "default": "openai"
+          },
+          "generation_available": {
+            "type": "boolean",
+            "title": "Generation Available"
+          },
+          "external_generation_available": {
+            "type": "boolean",
+            "title": "External Generation Available"
+          },
+          "provider_label": {
+            "type": "string",
+            "const": "OpenAI \u00b7 Experimental",
+            "title": "Provider Label",
+            "default": "OpenAI \u00b7 Experimental"
+          },
+          "model_label": {
+            "type": "string",
+            "const": "gpt-5.4-2026-03-05",
+            "title": "Model Label",
+            "default": "gpt-5.4-2026-03-05"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "configured_not_connectivity_verified",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "context_schema_version": {
+            "type": "string",
+            "const": "investigator-context-v1",
+            "title": "Context Schema Version",
+            "default": "investigator-context-v1"
+          },
+          "output_schema_version": {
+            "type": "string",
+            "const": "investigator-external-output-v2",
+            "title": "Output Schema Version",
+            "default": "investigator-external-output-v2"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generation_available",
+          "external_generation_available",
+          "availability"
+        ],
+        "title": "ExternalCapabilities"
+      },
+      "ExternalDraft": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigator-external-output-v2",
+            "title": "Schema Version"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "hypotheses",
+              "abstained"
+            ],
+            "title": "Outcome"
+          },
+          "abstention_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "insufficient_evidence",
+                  "redacted_context"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstention Reason"
+          },
+          "observed_evidence_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Observed Evidence Refs"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalHypothesis"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Hypotheses"
+          },
+          "missing_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalMissingEvidence"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Missing Evidence"
+          },
+          "experiments": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalExperiment"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Experiments"
+          },
+          "limitations": {
+            "items": {
+              "type": "string",
+              "maxLength": 240,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "outcome",
+          "abstention_reason",
+          "observed_evidence_refs",
+          "hypotheses",
+          "missing_evidence",
+          "experiments",
+          "limitations"
+        ],
+        "title": "ExternalDraft"
+      },
+      "ExternalExperiment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^X[0-9]{3}$",
+            "title": "Id"
+          },
+          "hypothesis_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^H[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Hypothesis Ids"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Action"
+          },
+          "measurements_to_collect": {
+            "items": {
+              "type": "string",
+              "maxLength": 240,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Measurements To Collect"
+          },
+          "outcome_supporting_hypothesis": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Outcome Supporting Hypothesis"
+          },
+          "outcome_weakening_hypothesis": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Outcome Weakening Hypothesis"
+          },
+          "motivating_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Motivating Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "hypothesis_ids",
+          "action",
+          "measurements_to_collect",
+          "outcome_supporting_hypothesis",
+          "outcome_weakening_hypothesis",
+          "motivating_refs"
+        ],
+        "title": "ExternalExperiment"
+      },
+      "ExternalHypothesis": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^H[0-9]{3}$",
+            "title": "Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "epistemic_status": {
+            "type": "string",
+            "const": "unverified_hypothesis",
+            "title": "Epistemic Status"
+          },
+          "supporting_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Supporting Refs"
+          },
+          "weakening_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Weakening Refs"
+          },
+          "missing_evidence_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^M[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Missing Evidence Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "epistemic_status",
+          "supporting_refs",
+          "weakening_refs",
+          "missing_evidence_ids"
+        ],
+        "title": "ExternalHypothesis"
+      },
+      "ExternalMissingEvidence": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^M[0-9]{3}$",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "hypothesis_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^H[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Hypothesis Ids"
+          },
+          "motivating_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Motivating Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "hypothesis_ids",
+          "motivating_refs"
+        ],
+        "title": "ExternalMissingEvidence"
+      },
+      "ExternalResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "external_result",
+              "provider_refused"
+            ],
+            "title": "Status"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "investigator-external-result-v2",
+            "title": "Schema Version",
+            "default": "investigator-external-result-v2"
+          },
+          "mode": {
+            "type": "string",
+            "const": "openai",
+            "title": "Mode",
+            "default": "openai"
+          },
+          "provider_label": {
+            "type": "string",
+            "const": "OpenAI \u00b7 Experimental",
+            "title": "Provider Label",
+            "default": "OpenAI \u00b7 Experimental"
+          },
+          "requires_review": {
+            "type": "boolean",
+            "const": true,
+            "title": "Requires Review",
+            "default": true
+          },
+          "external_generation_performed": {
+            "type": "boolean",
+            "const": true,
+            "title": "External Generation Performed",
+            "default": true
+          },
+          "validation": {
+            "type": "string",
+            "const": "schema_and_references_checked_not_semantic_verification",
+            "title": "Validation",
+            "default": "schema_and_references_checked_not_semantic_verification"
+          },
+          "context_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Context Digest"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExternalDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed_evidence": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FindingRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/TranscriptRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/StateRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/FalseInterruptionRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/OverlapRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/CloseRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/ToolRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/MetricRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/ConfigRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/EvidenceRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/AnnotationRecord"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "agent_state": "#/components/schemas/StateRecord",
+                  "annotation": "#/components/schemas/AnnotationRecord",
+                  "config": "#/components/schemas/ConfigRecord",
+                  "evidence": "#/components/schemas/EvidenceRecord",
+                  "false_interruption": "#/components/schemas/FalseInterruptionRecord",
+                  "finding": "#/components/schemas/FindingRecord",
+                  "metric": "#/components/schemas/MetricRecord",
+                  "overlapping_speech": "#/components/schemas/OverlapRecord",
+                  "session_close": "#/components/schemas/CloseRecord",
+                  "tool_execution": "#/components/schemas/ToolRecord",
+                  "transcript": "#/components/schemas/TranscriptRecord",
+                  "user_state": "#/components/schemas/StateRecord"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Observed Evidence"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationView"
+            },
+            "type": "array",
+            "maxItems": 92,
+            "title": "Citations"
+          },
+          "context_limitations": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "preview_only_no_generation",
+                "session_text_is_untrusted_data",
+                "transcript_not_audio",
+                "partial_context",
+                "redacted_text_not_verbatim",
+                "timing_semantics_differ",
+                "role_confounded",
+                "synthetic_validation_data",
+                "context_does_not_establish_root_cause"
+              ]
+            },
+            "type": "array",
+            "title": "Context Limitations"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "context_digest",
+          "investigation",
+          "observed_evidence",
+          "citations",
+          "context_limitations",
+          "limitations"
+        ],
+        "title": "ExternalResult"
       },
       "FailureFingerprint": {
         "properties": {
@@ -547,6 +1663,64 @@
         ],
         "title": "FailureFingerprint"
       },
+      "FalseInterruptionData": {
+        "properties": {
+          "resumed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resumed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resumed"
+        ],
+        "title": "FalseInterruptionData"
+      },
+      "FalseInterruptionRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "false_interruption",
+            "title": "Kind",
+            "default": "false_interruption"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FalseInterruptionData"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "t_s",
+          "data"
+        ],
+        "title": "FalseInterruptionRecord"
+      },
       "Finding": {
         "properties": {
           "id": {
@@ -651,6 +1825,74 @@
           "next_steps"
         ],
         "title": "Finding"
+      },
+      "FindingRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "finding",
+            "title": "Kind",
+            "default": "finding"
+          },
+          "detector": {
+            "type": "string",
+            "enum": [
+              "false_interruption_pause",
+              "endpointing_timeout",
+              "fragment_reply",
+              "stt_missing_time_number",
+              "stt_misunderstanding",
+              "premature_goodbye",
+              "premature_end_call",
+              "talked_after_farewell",
+              "stage_direction_spoken",
+              "contradicts_instructions",
+              "readback_mismatch"
+            ],
+            "title": "Detector"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "speech_recognition",
+              "llm_behavior",
+              "conversation_state",
+              "turn_taking",
+              "tool_execution",
+              "missing_or_incorrect_info",
+              "latency"
+            ],
+            "title": "Category"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "suspected"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "detector",
+          "category",
+          "status"
+        ],
+        "title": "FindingRecord"
       },
       "FindingsResponse": {
         "properties": {
@@ -837,6 +2079,50 @@
         ],
         "title": "FingerprintsResponse"
       },
+      "GenerationRequest": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Finding Id"
+          },
+          "neighboring_turns": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "title": "Neighboring Turns",
+            "default": 1
+          },
+          "include_ml_context": {
+            "type": "boolean",
+            "const": false,
+            "title": "Include Ml Context",
+            "default": false
+          },
+          "include_recurrence_context": {
+            "type": "boolean",
+            "const": false,
+            "title": "Include Recurrence Context",
+            "default": false
+          },
+          "context_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Context Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_id",
+          "context_digest"
+        ],
+        "title": "GenerationRequest"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -849,6 +2135,511 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Hypothesis": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^H[0-9]{3}$",
+            "title": "Id"
+          },
+          "statement": {
+            "type": "string",
+            "enum": [
+              "The closing-policy gate may not have been enforced before dispatch.",
+              "Tool execution may have remained incomplete after dispatch."
+            ],
+            "title": "Statement"
+          },
+          "epistemic_status": {
+            "type": "string",
+            "const": "unverified_hypothesis",
+            "title": "Epistemic Status"
+          },
+          "supporting_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Supporting Refs"
+          },
+          "weakening_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Weakening Refs"
+          },
+          "missing_evidence_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^M[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Missing Evidence Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "epistemic_status",
+          "supporting_refs",
+          "weakening_refs",
+          "missing_evidence_ids"
+        ],
+        "title": "Hypothesis"
+      },
+      "InvestigatorCapabilities": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "mock"
+            ],
+            "title": "Mode"
+          },
+          "generation_available": {
+            "type": "boolean",
+            "title": "Generation Available"
+          },
+          "external_generation_available": {
+            "type": "boolean",
+            "const": false,
+            "title": "External Generation Available",
+            "default": false
+          },
+          "context_schema_version": {
+            "type": "string",
+            "const": "investigator-context-v1",
+            "title": "Context Schema Version",
+            "default": "investigator-context-v1"
+          },
+          "output_schema_version": {
+            "type": "string",
+            "const": "investigator-output-v1",
+            "title": "Output Schema Version",
+            "default": "investigator-output-v1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "generation_available"
+        ],
+        "title": "InvestigatorCapabilities"
+      },
+      "InvestigatorContext": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigator-context-v1",
+            "title": "Schema Version",
+            "default": "investigator-context-v1"
+          },
+          "privacy_policy_version": {
+            "type": "string",
+            "const": "outbound-v1",
+            "title": "Privacy Policy Version",
+            "default": "outbound-v1"
+          },
+          "case_ref": {
+            "type": "string",
+            "const": "case001",
+            "title": "Case Ref",
+            "default": "case001"
+          },
+          "finding_ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Finding Ref"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Evidence Refs"
+          },
+          "records": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FindingRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/TranscriptRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/StateRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/FalseInterruptionRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/OverlapRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/CloseRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/ToolRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/MetricRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/ConfigRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/EvidenceRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/AnnotationRecord"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "agent_state": "#/components/schemas/StateRecord",
+                  "annotation": "#/components/schemas/AnnotationRecord",
+                  "config": "#/components/schemas/ConfigRecord",
+                  "evidence": "#/components/schemas/EvidenceRecord",
+                  "false_interruption": "#/components/schemas/FalseInterruptionRecord",
+                  "finding": "#/components/schemas/FindingRecord",
+                  "metric": "#/components/schemas/MetricRecord",
+                  "overlapping_speech": "#/components/schemas/OverlapRecord",
+                  "session_close": "#/components/schemas/CloseRecord",
+                  "tool_execution": "#/components/schemas/ToolRecord",
+                  "transcript": "#/components/schemas/TranscriptRecord",
+                  "user_state": "#/components/schemas/StateRecord"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 80,
+            "title": "Records"
+          },
+          "known_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/KnownGap"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Known Gaps"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "limitation_codes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "preview_only_no_generation",
+                "session_text_is_untrusted_data",
+                "transcript_not_audio",
+                "partial_context",
+                "redacted_text_not_verbatim",
+                "timing_semantics_differ",
+                "role_confounded",
+                "synthetic_validation_data",
+                "context_does_not_establish_root_cause"
+              ]
+            },
+            "type": "array",
+            "title": "Limitation Codes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_ref",
+          "evidence_refs",
+          "records",
+          "known_gaps",
+          "coverage",
+          "limitation_codes"
+        ],
+        "title": "InvestigatorContext"
+      },
+      "InvestigatorDraft": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigator-output-v1",
+            "title": "Schema Version"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "hypotheses",
+              "abstained"
+            ],
+            "title": "Outcome"
+          },
+          "abstention_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "insufficient_evidence",
+                  "unsupported_mock_context"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstention Reason"
+          },
+          "observed_evidence_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Observed Evidence Refs"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Hypotheses"
+          },
+          "missing_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/MissingEvidence"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Missing Evidence"
+          },
+          "experiments": {
+            "items": {
+              "$ref": "#/components/schemas/Experiment"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Experiments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "outcome",
+          "abstention_reason",
+          "observed_evidence_refs",
+          "hypotheses",
+          "missing_evidence",
+          "experiments"
+        ],
+        "title": "InvestigatorDraft"
+      },
+      "InvestigatorResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "mock_result",
+            "title": "Status",
+            "default": "mock_result"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "investigator-result-v1",
+            "title": "Schema Version",
+            "default": "investigator-result-v1"
+          },
+          "mode": {
+            "type": "string",
+            "const": "mock",
+            "title": "Mode",
+            "default": "mock"
+          },
+          "provider_label": {
+            "type": "string",
+            "const": "Deterministic mock / test output \u2014 no LLM called",
+            "title": "Provider Label",
+            "default": "Deterministic mock / test output \u2014 no LLM called"
+          },
+          "requires_review": {
+            "type": "boolean",
+            "const": true,
+            "title": "Requires Review",
+            "default": true
+          },
+          "external_generation_performed": {
+            "type": "boolean",
+            "const": false,
+            "title": "External Generation Performed",
+            "default": false
+          },
+          "validation": {
+            "type": "string",
+            "const": "schema_and_references_checked_not_semantic_verification",
+            "title": "Validation",
+            "default": "schema_and_references_checked_not_semantic_verification"
+          },
+          "context_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Context Digest"
+          },
+          "investigation": {
+            "$ref": "#/components/schemas/InvestigatorDraft"
+          },
+          "observed_evidence": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FindingRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/TranscriptRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/StateRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/FalseInterruptionRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/OverlapRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/CloseRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/ToolRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/MetricRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/ConfigRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/EvidenceRecord"
+                },
+                {
+                  "$ref": "#/components/schemas/AnnotationRecord"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "agent_state": "#/components/schemas/StateRecord",
+                  "annotation": "#/components/schemas/AnnotationRecord",
+                  "config": "#/components/schemas/ConfigRecord",
+                  "evidence": "#/components/schemas/EvidenceRecord",
+                  "false_interruption": "#/components/schemas/FalseInterruptionRecord",
+                  "finding": "#/components/schemas/FindingRecord",
+                  "metric": "#/components/schemas/MetricRecord",
+                  "overlapping_speech": "#/components/schemas/OverlapRecord",
+                  "session_close": "#/components/schemas/CloseRecord",
+                  "tool_execution": "#/components/schemas/ToolRecord",
+                  "transcript": "#/components/schemas/TranscriptRecord",
+                  "user_state": "#/components/schemas/StateRecord"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Observed Evidence"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationView"
+            },
+            "type": "array",
+            "maxItems": 92,
+            "title": "Citations"
+          },
+          "context_limitations": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "preview_only_no_generation",
+                "session_text_is_untrusted_data",
+                "transcript_not_audio",
+                "partial_context",
+                "redacted_text_not_verbatim",
+                "timing_semantics_differ",
+                "role_confounded",
+                "synthetic_validation_data",
+                "context_does_not_establish_root_cause"
+              ]
+            },
+            "type": "array",
+            "title": "Context Limitations"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "context_digest",
+          "investigation",
+          "observed_evidence",
+          "citations",
+          "context_limitations",
+          "limitations"
+        ],
+        "title": "InvestigatorResult"
+      },
+      "KnownGap": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1600,
+            "title": "Description"
+          },
+          "redacted": {
+            "type": "boolean",
+            "title": "Redacted"
+          },
+          "origin": {
+            "type": "string",
+            "const": "detector_missing_evidence",
+            "title": "Origin",
+            "default": "detector_missing_evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "description",
+          "redacted"
+        ],
+        "title": "KnownGap"
       },
       "LatencyStats": {
         "properties": {
@@ -1150,6 +2941,111 @@
         ],
         "title": "MLMeasurement"
       },
+      "MetricRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "metric",
+            "title": "Kind",
+            "default": "metric"
+          },
+          "turn_ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Turn Ref"
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "e2e_latency_s",
+              "end_of_turn_delay_s",
+              "transcription_delay_s",
+              "llm_ttft_s",
+              "tts_ttfb_s",
+              "playback_latency_s",
+              "transcript_confidence"
+            ],
+            "title": "Name"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "s",
+              "reported_score"
+            ],
+            "title": "Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "turn_ref",
+          "name",
+          "value",
+          "unit"
+        ],
+        "title": "MetricRecord"
+      },
+      "MissingEvidence": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^M[0-9]{3}$",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "const": "What do independent policy-state, tool-execution and audio/playout traces show at the cited times?",
+            "title": "Question"
+          },
+          "hypothesis_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^H[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Hypothesis Ids"
+          },
+          "motivating_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^R[0-9]{3}$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Motivating Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "hypothesis_ids",
+          "motivating_refs"
+        ],
+        "title": "MissingEvidence"
+      },
       "Models": {
         "properties": {
           "stt": {
@@ -1210,6 +3106,160 @@
         },
         "type": "object",
         "title": "Models"
+      },
+      "NavigationTarget": {
+        "properties": {
+          "turn_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^t[0-9]{3,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turn Id"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^e[0-9]{3,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NavigationTarget"
+      },
+      "OverlapData": {
+        "properties": {
+          "is_interruption": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Interruption"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability"
+          },
+          "detection_delay_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection Delay S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "is_interruption",
+          "probability",
+          "detection_delay_s"
+        ],
+        "title": "OverlapData"
+      },
+      "OverlapRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "overlapping_speech",
+            "title": "Kind",
+            "default": "overlapping_speech"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OverlapData"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "t_s",
+          "data"
+        ],
+        "title": "OverlapRecord"
+      },
+      "PreviewRequest": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Finding Id"
+          },
+          "neighboring_turns": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "title": "Neighboring Turns",
+            "default": 1
+          },
+          "include_ml_context": {
+            "type": "boolean",
+            "const": false,
+            "title": "Include Ml Context",
+            "default": false
+          },
+          "include_recurrence_context": {
+            "type": "boolean",
+            "const": false,
+            "title": "Include Recurrence Context",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_id"
+        ],
+        "title": "PreviewRequest"
       },
       "RootCause": {
         "properties": {
@@ -1585,6 +3635,95 @@
         ],
         "title": "SourceInfo"
       },
+      "StateData": {
+        "properties": {
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "initializing",
+                  "listening",
+                  "speaking",
+                  "thinking",
+                  "away",
+                  "idle"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "initializing",
+                  "listening",
+                  "speaking",
+                  "thinking",
+                  "away",
+                  "idle"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "StateData"
+      },
+      "StateRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agent_state",
+              "user_state"
+            ],
+            "title": "Kind"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StateData"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "kind",
+          "t_s",
+          "data"
+        ],
+        "title": "StateRecord"
+      },
       "TimeRange": {
         "properties": {
           "start_s": {
@@ -1641,6 +3780,181 @@
           "data"
         ],
         "title": "TimelineEvent"
+      },
+      "ToolExecutionData": {
+        "properties": {
+          "tool_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,63}$",
+            "title": "Tool Name"
+          },
+          "call_ref": {
+            "type": "string",
+            "pattern": "^tc[0-9]{3,}$",
+            "title": "Call Ref"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "started",
+              "ended"
+            ],
+            "title": "Phase"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "done",
+                  "error",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tool_name",
+          "call_ref",
+          "phase"
+        ],
+        "title": "ToolExecutionData",
+        "description": "Allowlisted lifecycle metadata; no arguments, outputs, or raw identifiers."
+      },
+      "ToolRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "tool_execution",
+            "title": "Kind",
+            "default": "tool_execution"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ToolExecutionData"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "t_s",
+          "data"
+        ],
+        "title": "ToolRecord"
+      },
+      "TranscriptRecord": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^R[0-9]{3}$",
+            "title": "Ref"
+          },
+          "trust": {
+            "type": "string",
+            "const": "untrusted_session_data",
+            "title": "Trust",
+            "default": "untrusted_session_data"
+          },
+          "kind": {
+            "type": "string",
+            "const": "transcript",
+            "title": "Kind",
+            "default": "transcript"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "agent"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1600,
+            "title": "Text"
+          },
+          "redacted": {
+            "type": "boolean",
+            "title": "Redacted"
+          },
+          "start_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start S"
+          },
+          "end_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End S"
+          },
+          "committed_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed S"
+          },
+          "interrupted": {
+            "type": "boolean",
+            "title": "Interrupted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "role",
+          "text",
+          "redacted",
+          "start_s",
+          "end_s",
+          "committed_s",
+          "interrupted"
+        ],
+        "title": "TranscriptRecord"
       },
       "Turn": {
         "properties": {

@@ -21,6 +21,7 @@ import type {
 import "./style.css";
 import { FingerprintsView } from "./fingerprints";
 import { MLBehavioralAnalysis } from "./ml-analysis";
+import { Investigator } from "./investigator";
 
 function useLoad<T>(load: () => Promise<T>, key: string) {
   const [state, set] = useState<{ data?: T; error?: string }>({});
@@ -350,6 +351,7 @@ function FindingCard({
           ))}
         </ol>
       </div>
+      {expanded && <Investigator sessionId={f.session_id} findingId={f.id} onNavigate={onNavigate} />}
     </article>
   );
 }

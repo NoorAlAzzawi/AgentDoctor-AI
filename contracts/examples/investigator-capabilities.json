@@ -1,0 +1,7 @@
+{
+  "mode": "disabled",
+  "generation_available": false,
+  "external_generation_available": false,
+  "context_schema_version": "investigator-context-v1",
+  "output_schema_version": "investigator-output-v1"
+}

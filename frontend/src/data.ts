@@ -1,4 +1,6 @@
 import type {
+  InvestigatorCapabilities, InvestigatorContextPreview, InvestigatorGenerationRequest,
+  InvestigatorPreviewRequest, InvestigatorResult,
   MLAnalysis,
   Comparison,
   ComparedMetric,
@@ -24,6 +26,17 @@ async function get<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 export const api = {
+  investigatorCapabilities: (signal?: AbortSignal) => fetch(
+    mockMode ? "/mock/investigator-capabilities.json" : `${base}/api/investigator/capabilities`,
+    {signal, cache: "no-store"},
+  ).then(async response => {
+    if (!response.ok) throw new Error("Investigator capabilities unavailable.");
+    return response.json() as Promise<InvestigatorCapabilities>;
+  }),
+  investigatorPreview: (id: string, body: InvestigatorPreviewRequest, signal?: AbortSignal) =>
+    investigatorPost<InvestigatorContextPreview>(id, "/context", body, signal),
+  investigatorGenerate: (id: string, body: InvestigatorGenerationRequest, signal?: AbortSignal) =>
+    investigatorPost<InvestigatorResult>(id, "", body, signal),
   mlAnalysis: (id: string) =>
     get<MLAnalysis>(mockMode
       ? `/mock/${encodeURIComponent(id)}.ml-analysis.json`
@@ -58,6 +71,24 @@ export const api = {
         )
       : get<Comparison>(`${base}/api/compare?${new URLSearchParams({ a, b })}`),
 };
+
+export class InvestigatorRequestError extends Error {
+  constructor(public status: number) {
+    super(status === 409 ? "Context changed. Preview context again." :
+      status === 503 ? "Investigator generation is unavailable." :
+      status === 429 ? "Investigator generation is temporarily limited. Wait before retrying." :
+      status === 504 ? "Investigator request timed out; provider completion is unknown." :
+      status === 422 ? "Safe investigator context is unavailable." : "Investigator request failed.");
+  }
+}
+async function investigatorPost<T>(id: string, suffix: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  if (mockMode) throw new Error("Investigator preview/generation requires local API mode.");
+  const response = await fetch(`${base}/api/sessions/${encodeURIComponent(id)}/investigator${suffix}`, {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal, cache: "no-store",
+  });
+  if (!response.ok) throw new InvestigatorRequestError(response.status);
+  return response.json() as Promise<T>;
+}
 type MetricSpec = [
   string,
   string,
